@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">Maya AI</string>
+    <string name="notification_listener_label">Maya AI WhatsApp Bridge</string>
+    <string name="nav_core">Core</string>
+    <string name="nav_assistant">Maya AI</string>
+    <string name="nav_systems">Systems</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_profile">Themes &amp; ID</string>
+    <string name="auth_title">MAYA NEURAL CORE</string>
+    <string name="auth_subtitle">Authenticate with Google to unlock your Jarvis HUD, Gemini AI Voice Assistant, and encrypted cloud sync.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="listening_hint">Listening… speak your command</string>
+    <string name="tap_to_speak">Tap Core or Mic to Speak</string>
+    <string name="screen_share_channel_name">Maya Screen Share</string>
+    <string name="screen_share_notif_title">Maya Touchless Screen Share Active</string>
+    <string name="screen_share_notif_body">Tap to return to Maya AI Command Center</string>
+    <string name="accessibility_service_label">Maya Touchless Scroll Control</string>
+    <string name="accessibility_service_desc">Enables voice and touchless screen scroll up and scroll down gestures when toggled ON by the user.</string>
+    <string name="sign_in_guest">Continue with Guest ID</string>
+    <string name="sign_in_guest_desc">Instant access to Maya AI, Voice &amp; 3D Hologram Core</string>
+    <string name="guest_callsign_label">Commander Callsign / Guest Name</string>
+    <string name="maya_app_share_url">https://ais-dev-zznot3dsqcnd5k6jtqiyts-990908987831.asia-east1.run.app</string>
+    <string name="share_app_link">Share App Link</string>
+    <string name="install_home_shortcut">Install Shortcut</string>
+    <string name="download_browser_shortcut">Download Browser Shortcut</string>
+</resources>

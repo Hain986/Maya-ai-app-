@@ -1,0 +1,85 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile, social links, favourite song, theme preferences, and assistant settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Display name." },
+        "bio": { "type": "string", "description": "Short user bio." },
+        "roleTitle": { "type": "string", "description": "Professional title or role." },
+        "favouriteSong": { "type": "string", "description": "Favourite song title." },
+        "favouriteArtist": { "type": "string", "description": "Favourite song artist." },
+        "favouriteSongUrl": { "type": "string", "description": "Optional URL for favourite song." },
+        "instagramUrl": { "type": "string", "description": "Instagram profile URL or handle." },
+        "youtubeUrl": { "type": "string", "description": "YouTube channel URL." },
+        "githubUrl": { "type": "string", "description": "GitHub profile URL." },
+        "linkedinUrl": { "type": "string", "description": "LinkedIn profile URL." },
+        "twitterUrl": { "type": "string", "description": "X/Twitter profile URL." },
+        "websiteUrl": { "type": "string", "description": "Personal website URL." },
+        "selectedThemeId": { "type": "string", "description": "Active theme ID." },
+        "customPrimaryHex": { "type": "string", "description": "Custom primary hex color." },
+        "customSecondaryHex": { "type": "string", "description": "Custom secondary hex color." },
+        "customBackgroundHex": { "type": "string", "description": "Custom background hex color." },
+        "emotionMode": { "type": "string", "enum": ["JARVIS_TACTICAL", "COMPANION_SWEET", "COMPANION_ANGRY", "PLAYFUL_WITTY"], "description": "Maya companion emotion mode." },
+        "voiceTone": { "type": "string", "enum": ["AUTO", "FORMAL", "CASUAL", "PLAYFUL"], "description": "Maya voice tone mode." },
+        "voiceLanguage": { "type": "string", "enum": ["AUTO", "ENGLISH", "HINDI", "BENGALI", "MARATHI", "TELUGU", "TAMIL", "GUJARATI", "URDU", "KANNADA", "MALAYALAM", "PUNJABI", "SPANISH", "FRENCH", "ARABIC", "JAPANESE"], "description": "Preferred response & TTS voice language (15 languages + Auto)." },
+        "appAccessEnabled": { "type": "boolean", "description": "App access ON/OFF gate." },
+        "faceLockEnabled": { "type": "boolean", "description": "Face scan biometric lock toggle." },
+        "voiceAutoSpeak": { "type": "boolean", "description": "Auto-speak AI replies." },
+        "touchlessMode": { "type": "boolean", "description": "Touchless continuous voice mode." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "selectedThemeId", "voiceAutoSpeak", "touchlessMode", "createdAt", "updatedAt"]
+    },
+    "SavedResume": {
+      "title": "SavedResume",
+      "description": "AI-assisted or user-authored biodata and resume document.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "fullName": { "type": "string", "description": "Full name on resume." },
+        "headline": { "type": "string", "description": "Professional headline." },
+        "summary": { "type": "string", "description": "Career summary or biodata objective." },
+        "skills": { "type": "array", "description": "Bounded list of skills." },
+        "experience": { "type": "string", "description": "Work or project experience." },
+        "education": { "type": "string", "description": "Education details." },
+        "contactInfo": { "type": "string", "description": "Contact and social summary." },
+        "templateStyle": { "type": "string", "description": "Template style enum." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "fullName", "headline", "summary", "skills", "experience", "education", "contactInfo", "templateStyle", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Conversation history message between user and Maya AI.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "sender": { "type": "string", "enum": ["USER", "MAYA"], "description": "Message author." },
+        "mode": { "type": "string", "enum": ["GENERAL", "VOICE", "CODING", "SOCIAL"], "description": "Assistant mode." },
+        "content": { "type": "string", "description": "Message text content." },
+        "reactions": { "type": "array", "description": "Bounded list of user emoji reactions on the message." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." }
+      },
+      "required": ["userId", "sender", "mode", "content", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile, links, song, and theme configuration."
+    },
+    "/users/{userId}/resumes/{resumeId}": {
+      "schema": { "$ref": "#/entities/SavedResume" },
+      "description": "User's saved biodata and resume documents."
+    },
+    "/users/{userId}/conversations/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "User's Maya AI conversation history."
+    }
+  }
+}

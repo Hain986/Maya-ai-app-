@@ -1,0 +1,184 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.selectedThemeId is string && data.selectedThemeId.size() >= 1 && data.selectedThemeId.size() <= 50 &&
+             data.voiceAutoSpeak is bool &&
+             data.touchlessMode is bool &&
+             (!('emotionMode' in data) || data.emotionMode in ['JARVIS_TACTICAL', 'COMPANION_SWEET', 'COMPANION_ANGRY', 'PLAYFUL_WITTY']) &&
+             (!('voiceTone' in data) || data.voiceTone in ['AUTO', 'FORMAL', 'CASUAL', 'PLAYFUL']) &&
+             (!('voiceLanguage' in data) || data.voiceLanguage in ['AUTO', 'ENGLISH', 'HINDI', 'BENGALI', 'MARATHI', 'TELUGU', 'TAMIL', 'GUJARATI', 'URDU', 'KANNADA', 'MALAYALAM', 'PUNJABI', 'SPANISH', 'FRENCH', 'ARABIC', 'JAPANESE']) &&
+             (!('appAccessEnabled' in data) || data.appAccessEnabled is bool) &&
+             (!('faceLockEnabled' in data) || data.faceLockEnabled is bool) &&
+             isValidOptionalString(data, 'bio', 300) &&
+             isValidOptionalString(data, 'roleTitle', 80) &&
+             isValidOptionalString(data, 'favouriteSong', 120) &&
+             isValidOptionalString(data, 'favouriteArtist', 100) &&
+             isValidOptionalString(data, 'favouriteSongUrl', 300) &&
+             isValidOptionalString(data, 'instagramUrl', 200) &&
+             isValidOptionalString(data, 'youtubeUrl', 200) &&
+             isValidOptionalString(data, 'githubUrl', 200) &&
+             isValidOptionalString(data, 'linkedinUrl', 200) &&
+             isValidOptionalString(data, 'twitterUrl', 200) &&
+             isValidOptionalString(data, 'websiteUrl', 200) &&
+             isValidOptionalString(data, 'customPrimaryHex', 12) &&
+             isValidOptionalString(data, 'customSecondaryHex', 12) &&
+             isValidOptionalString(data, 'customBackgroundHex', 12) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSavedResume(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 80 &&
+             data.headline is string && data.headline.size() <= 140 &&
+             data.summary is string && data.summary.size() <= 2000 &&
+             data.skills is list && data.skills.size() <= 30 &&
+             (data.skills.size() == 0 || data.skills[0] is string) &&
+             data.experience is string && data.experience.size() <= 4000 &&
+             data.education is string && data.education.size() <= 2000 &&
+             data.contactInfo is string && data.contactInfo.size() <= 500 &&
+             data.templateStyle in ['MODERN_TECH', 'EXECUTIVE', 'BIODATA'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidReactions(data) {
+      return !('reactions' in data) || (
+        data.reactions is list &&
+        data.reactions.size() <= 8 &&
+        data.reactions.hasOnly([
+          '❤️', '👍', '😂', '🔥', '🤯', '🙏',
+          '😍', '🤩', '🥳', '👏', '💡', '⚡',
+          '✨', '💯', '🤔', '😢', '😡', '🫡'
+        ])
+      );
+    }
+
+    function isValidChatMessage(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.sender in ['USER', 'MAYA'] &&
+             data.mode in ['GENERAL', 'VOICE', 'CODING', 'SOCIAL'] &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 8000 &&
+             isValidReactions(data) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'selectedThemeId', 'voiceAutoSpeak', 'touchlessMode', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'bio', 'roleTitle',
+                         'favouriteSong', 'favouriteArtist', 'favouriteSongUrl',
+                         'instagramUrl', 'youtubeUrl', 'githubUrl', 'linkedinUrl', 'twitterUrl', 'websiteUrl',
+                         'selectedThemeId', 'customPrimaryHex', 'customSecondaryHex', 'customBackgroundHex',
+                         'emotionMode', 'voiceTone', 'voiceLanguage', 'appAccessEnabled', 'faceLockEnabled',
+                         'voiceAutoSpeak', 'touchlessMode', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'bio', 'roleTitle',
+                         'favouriteSong', 'favouriteArtist', 'favouriteSongUrl',
+                         'instagramUrl', 'youtubeUrl', 'githubUrl', 'linkedinUrl', 'twitterUrl', 'websiteUrl',
+                         'selectedThemeId', 'customPrimaryHex', 'customSecondaryHex', 'customBackgroundHex',
+                         'emotionMode', 'voiceTone', 'voiceLanguage', 'appAccessEnabled', 'faceLockEnabled',
+                         'voiceAutoSpeak', 'touchlessMode', 'updatedAt'
+                       ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /resumes/{resumeId} {
+        allow get: if isValidId(userId) && isValidId(resumeId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isValidId(userId) &&
+                         isValidId(resumeId) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll(['userId', 'fullName', 'headline', 'summary', 'skills', 'experience', 'education', 'contactInfo', 'templateStyle', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'fullName', 'headline', 'summary', 'skills', 'experience', 'education', 'contactInfo', 'templateStyle', 'createdAt', 'updatedAt']) &&
+                         isValidSavedResume(incoming(), userId);
+
+        allow update: if isValidId(userId) &&
+                         isValidId(resumeId) &&
+                         isOwner(userId) &&
+                         isValidSavedResume(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'fullName', 'headline', 'summary', 'skills', 'experience', 'education', 'contactInfo', 'templateStyle', 'updatedAt'
+                         ]);
+
+        allow delete: if isValidId(userId) && isValidId(resumeId) && isOwner(userId);
+      }
+
+      match /conversations/{messageId} {
+        allow get: if isValidId(userId) && isValidId(messageId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+
+        allow create: if isValidId(userId) &&
+                         isValidId(messageId) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll(['userId', 'sender', 'mode', 'content', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'sender', 'mode', 'content', 'reactions', 'createdAt']) &&
+                         isValidChatMessage(incoming(), userId);
+
+        allow update: if isValidId(userId) &&
+                         isValidId(messageId) &&
+                         isOwner(userId) &&
+                         isValidChatMessage(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().sender == existing().sender &&
+                         incoming().mode == existing().mode &&
+                         incoming().content == existing().content &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['reactions']);
+
+        allow delete: if isValidId(userId) && isValidId(messageId) && isOwner(userId);
+      }
+    }
+  }
+}

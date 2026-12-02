@@ -1,0 +1,6 @@
+{
+  "name": "Maya AI",
+  "description": "Jarvis-style 3D holographic AI voice assistant with 15+ themes, custom theme studio, resume builder, coding help, WhatsApp smart reply & message feed, live location, IP monitor, and touchless device controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
